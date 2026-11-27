@@ -54,7 +54,7 @@ sealed class Loader(val id: String) {
 					ModrinthEnvironment.CLIENT_ONLY_SERVER_OPTIONAL, ModrinthEnvironment.CLIENT_AND_SERVER,
 					ModrinthEnvironment.CLIENT_OR_SERVER_PREFERS_BOTH, ModrinthEnvironment.CLIENT_OR_SERVER -> "*"
 				},
-				accessWidener = "aw/${ctx.currentMcVersion}.accesswidener",
+				accessWidener = "aw/${ctx.currentMcVersion}.classtweaker",
 				entrypoints = mapOf(
 					"main" to listOf("${ctx.modGroup}.${ctx.modId}.platform.fabric.FabricEntrypoint"),
 					"client" to listOf("${ctx.modGroup}.${ctx.modId}.platform.fabric.FabricClientEntrypoint"),
@@ -72,7 +72,7 @@ sealed class Loader(val id: String) {
 
 	sealed class ForgeLike(id: String) : Loader(id) {
 		override val excludedResources = listOf(
-			"fabric.mod.json", "aw/*.accesswidener", ".cache"
+			"fabric.mod.json", "aw/*.classtweaker", ".cache"
 		)
 
 		override fun generateManifest(ctx: Context): String {
@@ -83,7 +83,7 @@ sealed class Loader(val id: String) {
 					forgeDeps.add(
 						ForgeDependency(
 							modId = it.modid.get(),
-							side = it.environment.get().uppercase(Locale.getDefault()),
+							side = it.environment.get().uppercase(Locale.ROOT),
 							versionRange = it.forgeLikeVersionRange.get(),
 							mandatory = type == "required",
 							type = type
@@ -107,11 +107,11 @@ sealed class Loader(val id: String) {
 						version = ctx.baseVersion,
 						displayURL = ctx.homepageUrl,
 						modUrl = ctx.homepageUrl,
-						iconFile = "assets/icon.png",
+						logoFile = "assets/icon.png",
+						iconFile = "assets/icon.png", // NeoForge 26.2 +
 						authors = ctx.authors.joinToString(", "),
 						credits = "${ctx.authors.joinToString(", ")} Contributors: ${ctx.contributors.joinToString(", ")}",
-						description = ctx.description,
-						enumExtensions = "enum/${ctx.stonecutter.current.version}.json"
+						description = ctx.description
 					)
 				),
 				dependencies = mapOf(ctx.modId to forgeDeps),

@@ -37,7 +37,6 @@ fun Project.configureMavenPublishing(ctx: Context) {
 			}
 			developers {
 				project.sc.properties.raw("mod.pom.developers").asList().forEach { devNode ->
-
 					val dev = devNode.asMap()
 					developer {
 						id.set(dev["id"]?.toString())
@@ -80,7 +79,7 @@ fun Project.configureModPublishing(ctx: Context) {
 		modLoaders.add(ctx.loader.id)
 
 		displayName =
-			"EU-Mobs ${ctx.basicVersion} for ${ctx.loader.id.replaceFirstChar(Char::titlecase)} ${ctx.currentMcVersion}"
+			"${ctx.modName} ${ctx.basicVersion} ${ctx.loader.id.replaceFirstChar(Char::titlecase)} ${ctx.currentMcVersion}"
 
 		if (githubEnabled) {
 			github {
@@ -120,27 +119,6 @@ private fun ModPublishExtension.modrinth(
 			deps.incompatible.forEach { dep -> whenNotNull(dep.modrinth) { platform.incompatible(it) } }
 			deps.embeds.forEach { dep -> whenNotNull(dep.modrinth) { platform.embeds(it) } }
 		}
-	}
-}
-
-private fun ModPublishExtension.curseforge(
-	ctx: Context, additionalVersions: List<String>, accessToken: String?
-) = curseforge {
-	projectId = project.env("PUB_CURSEFORGE_PROJECT_ID")
-
-	client = ctx.environmentPhysicalClient
-	server = ctx.environmentPhysicalServer
-
-	this.accessToken = accessToken
-	minecraftVersions.addAll(listOf(ctx.currentMcVersion) + additionalVersions)
-
-	val platform = this
-	project.afterEvaluate {
-		val deps = ctx.extension.dependencies
-		deps.required.forEach { dep -> whenNotNull(dep.curseforge) { platform.requires(it) } }
-		deps.optional.forEach { dep -> whenNotNull(dep.curseforge) { platform.optional(it) } }
-		deps.incompatible.forEach { dep -> whenNotNull(dep.curseforge) { platform.incompatible(it) } }
-		deps.embeds.forEach { dep -> whenNotNull(dep.curseforge) { platform.embeds(it) } }
 	}
 }
 
